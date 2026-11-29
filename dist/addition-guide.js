@@ -1,4 +1,4 @@
-/* Home Watch — GPT 등록 및 카드 표시 보완 v20261129-r5 (호가 출처 확대 · 자료 보존) */
+/* Home Watch — GPT 등록 및 카드 표시 보완 v20261129-r5.1 (호가 출처 확대 · 자료 보존) */
 (function(){
  'use strict';
  const byId=id=>document.getElementById(id),dialog=byId('additionmanual'),app=window.homeWatch;
@@ -196,9 +196,11 @@ KB 출처: URL
    const extra=(m.partial||[]).map(r=>'<li>'+escape(r.key||'참고 자료')+' — '+escape(r.raw||'')+'<br><small>'+escape((r.issues||[]).join(' · '))+'</small></li>').join('');
    const reports=(m.reports||[]).map((r,i)=>'<details><summary>조사 원문 '+(i+1)+' · '+escape(r.importedAt)+'</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(r.text)+'</div></details>').join('');
    // Keep the original historical display for seed records and add the imported data underneath.
-   if(a.marketHistory||window.PRICE_HISTORY?.[a.id])oldRender?.(a);
+   if(a.marketHistory||window.PRICE_HISTORY?.[a.id])oldRender?.(a);else root.innerHTML='';
    root.insertAdjacentHTML('beforeend','<h3>최저 매매 호가 · KB 기록</h3>'+chart([{name:'최저 매매 호가',color:'#d27b2b',rows:n},{name:'KB 매물평균가',color:'#8052b3',rows:k}])+'<p class="meta">마지막 확보 가격 기준 · 현재 매물 유효 여부는 출처에서 확인하세요. 개별 호가와 평균가는 별도 지표입니다.</p><h3>최저 매매 호가</h3>'+table(n)+'<h3>KB 매물평균가</h3>'+table(k)+'<h3>최근 10개년 연평균 실거래가</h3>'+chart([{name:'연평균 실거래',color:'#2b806b',rows:y}],true)+table(y,true)+'<h3>개별 실거래 내역</h3>'+table(t)+(extra?'<details open><summary>추가 확인이 필요한 자료 ('+(m.partial||[]).length+'건) · 원값 보존</summary><ul style="overflow-wrap:anywhere">'+extra+'</ul></details>':'')+(m.researchNote?'<p class="meta">조사 참고: '+escape(m.researchNote)+'</p>':'')+reports);
   }
+  // The existing renderer also runs in a minimal DOM during CI tests.
+  if(typeof document.createElement!=='function'||typeof root.append!=='function'||typeof dialog.querySelector!=='function')return;
   const update=document.createElement('button');update.type='button';update.textContent='GPT 조사 결과 갱신';update.style.marginTop='12px';update.onclick=()=>{if(byId('editmemo')?.value!==(a.memo||'')){app.notify('검토 메모를 먼저 저장한 뒤 갱신해 주세요.');return;}byId('detail').close();byId('manualcandidate').value=a.name;purpose.value=a.purpose||'';input.value='';memo.value='';refresh();open();};root.append(update);
   const manualPrice=document.createElement('button');manualPrice.type='button';manualPrice.textContent='호가 직접 입력';manualPrice.style.margin='12px 0 0 8px';manualPrice.onclick=()=>{try{
    if(byId('add')?.disabled)throw Error('동기화 중입니다.');const v=window.prompt('직접 확인한 개별 매매 호가 (억원)',a.displayRecord?.price??'');if(v===null||!v.trim())return;const price=Number(v);if(!positive(price))throw Error('올바른 가격을 입력하세요.');
@@ -216,7 +218,7 @@ KB 출처: URL
  window.homeWatchPaste={parse:parseText,buildPrompt};
  if(typeof dialog.querySelector!=='function')return;
  byId('manualtitle').textContent='아파트 추가';
- const versionNote=document.createElement?.('small');if(versionNote){versionNote.textContent='자료 보존 R5';versionNote.style.cssText='color:#738492;font-size:11px;margin-left:8px';byId('manualtitle').append(versionNote);}
+ const versionNote=document.createElement?.('small');if(versionNote){versionNote.textContent='자료 보존 R5.1';versionNote.style.cssText='color:#738492;font-size:11px;margin-left:8px';byId('manualtitle').append(versionNote);}
  const manualAdd=byId('add').onclick;
  byId('additionguide').hidden=true;
  byId('add').onclick=open;
